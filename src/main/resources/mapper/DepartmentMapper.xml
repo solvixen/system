@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.DepartmentMapper">
+
+    <resultMap id="departmentMap" type="com.hospital.model.Department">
+        <id column="id" property="id"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <select id="findById" resultMap="departmentMap">
+        SELECT * FROM department WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="departmentMap">
+        SELECT * FROM department WHERE status = 1
+    </select>
+
+    <select id="findActive" resultMap="departmentMap">
+        SELECT * FROM department WHERE status = 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO department (dept_name, description, status)
+        VALUES (#{deptName}, #{description}, 1)
+    </insert>
+
+    <update id="update">
+        UPDATE department
+        SET dept_name = #{deptName}, description = #{description}
+        WHERE id = #{id}
+    </update>
+
+    <update id="delete">
+        UPDATE department SET status = 0 WHERE id = #{id}
+    </update>
+</mapper>

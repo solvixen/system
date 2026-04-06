@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.DoctorScheduleMapper">
+
+    <resultMap id="scheduleMap" type="com.hospital.model.DoctorSchedule">
+        <id column="id" property="id"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="schedule_date" property="scheduleDate"/>
+        <result column="time_slot" property="timeSlot"/>
+        <result column="max_patients" property="maxPatients"/>
+        <result column="current_patients" property="currentPatients"/>
+        <result column="status" property="status"/>
+        <result column="apply_reason" property="applyReason"/>
+        <result column="approve_remark" property="approveRemark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="dept_name" property="deptName"/>
+    </resultMap>
+
+    <select id="findById" resultMap="scheduleMap">
+        SELECT ds.*, u.real_name as doctor_name, d.dept_name
+        FROM doctor_schedule ds
+                 LEFT JOIN user u ON ds.doctor_id = u.id
+                 LEFT JOIN department d ON ds.dept_id = d.id
+        WHERE ds.id = #{id}
+    </select>
+
+    <select id="findByDoctorId" resultMap="scheduleMap">
+        SELECT ds.*, d.dept_name
+        FROM doctor_schedule ds
+                 LEFT JOIN department d ON ds.dept_id = d.id
+        WHERE ds.doctor_id = #{doctorId}
+        ORDER BY ds.schedule_date DESC
+    </select>
+
+    <select id="findPending" resultMap="scheduleMap">
+        SELECT ds.*, u.real_name as doctor_name, d.dept_name
+        FROM doctor_schedule ds
+                 LEFT JOIN user u ON ds.doctor_id = u.id
+                 LEFT JOIN department d ON ds.dept_id = d.id
+        WHERE ds.status = 'pending'
+        ORDER BY ds.create_time ASC
+    </select>
+
+    <select id="findAvailable" resultMap="scheduleMap" parameterType="map">
+        SELECT ds.*, u.real_name as doctor_name, d.dept_name
+        FROM doctor_schedule ds
+        LEFT JOIN user u ON ds.doctor_id = u.id
+        LEFT JOIN department d ON ds.dept_id = d.id
+        WHERE 1=1
+        <if test="deptId != null">
+            AND ds.dept_id = #{deptId}
+        </if>
+        <if test="scheduleDate != null">
+            AND ds.schedule_date = #{scheduleDate}
+        </if>
+        <if test="status != null">
+            AND ds.status = #{status}
+        </if>
+        AND ds.current_patients &lt; ds.max_patients
+        ORDER BY ds.schedule_date, ds.time_slot
+    </select>
+
+    <select id="findAll" resultMap="scheduleMap">
+        SELECT ds.*, u.real_name as doctor_name, d.dept_name
+        FROM doctor_schedule ds
+                 LEFT JOIN user u ON ds.doctor_id = u.id
+                 LEFT JOIN department d ON ds.dept_id = d.id
+        ORDER BY ds.create_time DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO doctor_schedule (doctor_id, dept_id, schedule_date, time_slot, max_patients, current_patients, status, apply_reason)
+        VALUES (#{doctorId}, #{deptId}, #{scheduleDate}, #{timeSlot}, #{maxPatients}, 0, 'pending', #{applyReason})
+    </insert>
+
+    <update id="update">
+        UPDATE doctor_schedule
+        SET dept_id = #{deptId}, schedule_date = #{scheduleDate}, time_slot = #{timeSlot},
+            max_patients = #{maxPatients}, apply_reason = #{applyReason}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE doctor_schedule
+        SET status = #{status}, approve_remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementCurrentPatients">
+        UPDATE doctor_schedule
+        SET current_patients = current_patients + 1
+        WHERE id = #{id} AND current_patients &lt; max_patients
+    </update>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM doctor_schedule
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM doctor_schedule WHERE status = #{status}
+    </select>
+</mapper>

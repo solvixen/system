@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.mapper.AppointmentMapper">
+
+    <resultMap id="appointmentMap" type="com.hospital.model.Appointment">
+        <id column="id" property="id"/>
+        <result column="patient_id" property="patientId"/>
+        <result column="schedule_id" property="scheduleId"/>
+        <result column="status" property="status"/>
+        <result column="symptom" property="symptom"/>
+        <result column="remark" property="remark"/>
+        <result column="approve_remark" property="approveRemark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="patient_name" property="patientName"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="schedule_date" property="scheduleDate"/>
+        <result column="time_slot" property="timeSlot"/>
+    </resultMap>
+
+    <select id="findById" resultMap="appointmentMap">
+        SELECT a.*, p.real_name as patient_name, u.real_name as doctor_name,
+               d.dept_name, ds.schedule_date, ds.time_slot
+        FROM appointment a
+                 LEFT JOIN user p ON a.patient_id = p.id
+                 LEFT JOIN doctor_schedule ds ON a.schedule_id = ds.id
+                 LEFT JOIN user u ON ds.doctor_id = u.id
+                 LEFT JOIN department d ON ds.dept_id = d.id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="findByPatientId" resultMap="appointmentMap">
+        SELECT a.*, u.real_name as doctor_name, d.dept_name, ds.schedule_date, ds.time_slot
+        FROM appointment a
+                 LEFT JOIN doctor_schedule ds ON a.schedule_id = ds.id
+                 LEFT JOIN user u ON ds.doctor_id = u.id
+                 LEFT JOIN department d ON ds.dept_id = d.id
+        WHERE a.patient_id = #{patientId}
+        ORDER BY a.create_time DESC
+    </select>
+
+    <select id="findByDoctorId" resultMap="appointmentMap">
+        SELECT a.*, p.real_name as patient_name, d.dept_name, ds.schedule_date, ds.time_slot
+        FROM appointment a
+                 LEFT JOIN user p ON a.patient_id = p.id
+                 LEFT JOIN doctor_schedule ds ON a.schedule_id = ds.id
+                 LEFT JOIN department d ON ds.dept_id = d.id
+        WHERE ds.doctor_id = #{doctorId}
+        ORDER BY a.create_time DESC
+    </select>
+
+    <select id="findByScheduleId" resultMap="appointmentMap">
+        SELECT a.*, p.real_name as patient_name
+        FROM appointment a
+                 LEFT JOIN user p ON a.patient_id = p.id
+        WHERE a.schedule_id = #{scheduleId}
+    </select>
+
+    <select id="findPending" resultMap="appointmentMap">
+        SELECT a.*, p.real_name as patient_name, u.real_name as doctor_name,
+               d.dept_name, ds.schedule_date, ds.time_slot
+        FROM appointment a
+                 LEFT JOIN user p ON a.patient_id = p.id
+                 LEFT JOIN doctor_schedule ds ON a.schedule_id = ds.id
+                 LEFT JOIN user u ON ds.doctor_id = u.id
+                 LEFT JOIN department d ON ds.dept_id = d.id
+        WHERE a.status = 'pending'
+        ORDER BY a.create_time ASC
+    </select>
+
+    <select id="findAll" resultMap="appointmentMap">
+        SELECT a.*, p.real_name as patient_name, u.real_name as doctor_name,
+               d.dept_name, ds.schedule_date, ds.time_slot
+        FROM appointment a
+                 LEFT JOIN user p ON a.patient_id = p.id
+                 LEFT JOIN doctor_schedule ds ON a.schedule_id = ds.id
+                 LEFT JOIN user u ON ds.doctor_id = u.id
+                 LEFT JOIN department d ON ds.dept_id = d.id
+        ORDER BY a.create_time DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO appointment (patient_id, schedule_id, status, symptom, remark)
+        VALUES (#{patientId}, #{scheduleId}, 'pending', #{symptom}, #{remark})
+    </insert>
+
+    <update id="update">
+        UPDATE appointment
+        SET symptom = #{symptom}, remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE appointment
+        SET status = #{status}, approve_remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <update id="cancel">
+        UPDATE appointment SET status = 'cancelled' WHERE id = #{id} AND status = 'pending'
+    </update>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM appointment
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM appointment WHERE status = #{status}
+    </select>
+</mapper>
