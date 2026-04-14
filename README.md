@@ -82,11 +82,6 @@
 | doctor_schedule | 医生排班表 | id, doctor_id, schedule_date, time_slot, status |
 | appointment | 预约记录表 | id, patient_id, schedule_id, status, symptom |
 
-### 表关系图
-user (医生) ←→ doctor_schedule ←→ appointment → user (患者)
-↓
-department
-
 
 ## 七、项目特色
 
@@ -151,13 +146,8 @@ http://localhost:8080/hospital/
 | 患者 | patient1 | 123456 |
 | 患者 | patient2 | 123456 |
 
-##  十、已知问题
 
-### 当前待修复问题
-URL映射404：/patient/schedules 路径暂无对应的Controller方法  
-spring未能扫描到患者控制层
-
-##  十一、项目总结
+##  十、项目总结
 
 本项目是一个功能完整的医院业务管理系统，涵盖了医院日常运营中的核心业务流程。系统采用成熟的 SSM 框架，代码结构清晰，具有良好的可维护性和扩展性。通过拦截器实现权限控制，使用 Ajax 提升用户体验，是一套适合学习和二次开发的企业级 Web 应用。
 
